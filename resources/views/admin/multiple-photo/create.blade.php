@@ -1,0 +1,152 @@
+@extends('admin.master')
+@section('breadcrumb')
+@endsection
+@section('content')
+<div class="alert" id="message" style="display: none"></div>
+<form class="form-horizontal" id="upload_image1" role="form" action="{{ route('multiplephoto.store') }}" method="post" enctype="multipart/form-data">
+	{{ csrf_field() }}               
+	<div class="col-md-8">
+		<!-- Input Fields -->
+		<div class="panel">
+			<div class="panel-heading">
+				<span class="panel-title">Add Image</span>
+			</div>
+			<div class="panel-body">  
+				<input type="hidden" name="post_id" value="{{ $post_id }}">
+				<div class="form-group">
+                  <label for="inputStandard" class="col-lg-2 control-label">Title</label>
+                  <div class="col-lg-8">
+                    <div class="bs-component">
+                      <input type="text" id="title" name="title" class="form-control" placeholder="" />
+                    </div>
+                  </div>
+              </div>
+				<!--<div class="form-group">-->
+				<!--	<label for="inputStandard" class="col-lg-2 control-label"> Image </label>-->
+				<!--	<div class="col-lg-8">-->
+				<!--		<div class="bs-component">-->
+				<!--			<input type="file" name="file_image" id="file_image" class="form-control" /> 	-->
+				<!--		</div>-->
+				<!--		( Width: 1000px, Height: 500px) <br/>-->
+				<!--		Please upload same size all time. Image size must be less than 2048 KB.-->
+				<!--	</div>-->
+				<!--</div>  -->
+				<!--This is for file from file manager-->
+                  <div class="form-group">
+					<label for="inputStandard" class="col-lg-2 control-label"> Image </label>
+                    <span class="col-lg-8">
+                      <input id="thumbnail_test" class="form-control" type="text" name="file_image" placeholder="Choose image" readonly>
+                      <button type="button" id="lfm_thumbnail" data-input="thumbnail_test" data-preview="holder" class="">
+                        <i class="fa fa-picture-o"></i> Choose
+                      </button>
+                    </span>
+                  </div>
+                  <img id="holder" style="margin-top:15px;max-height:100px;">
+                  
+                    <script src="/vendor/laravel-filemanager/js/stand-alone-button.js"></script>
+                    <script>
+                        $('#lfm_thumbnail').filemanager('image', { prefix: '/laravel-filemanager' });
+                    </script>
+				<!--Till here-->
+
+				<div class="form-group">
+					<label for="inputStandard" class="col-lg-2 control-label">  </label>
+					<div class="col-lg-8">
+						<div class="bs-component">
+							<input type="submit" name="submit" value="Submit" class="btn btn-primary">      
+						</div>
+					</div>
+				</div>  
+			</div>
+		</div> 
+
+		<hr>
+        <?php $i =0; ?>
+		@if($data->count() > 0)               
+    		@foreach($data as $row)
+        		<div class="col-lg-4 id{{$row->id}}">
+        		    {{-- @if($data->count() > 1)--}}
+        			 <a href="" class="delete_image" data-id="{{$row->id}}">
+        			        <span class="trash" style="color:red;">Delete</span>
+        			 </a> |
+        			{{-- @endif--}}
+        			<a href="{{url( 'admin/'.Request::segment(2) .'/'. $row->post_id.'/'. $row->id. '/edit')}}" class="">Edit</a>
+        			<!--<img src="{{ asset('/uploads/medium/' . $row->file_name) }}" width="100%" height="100%" />-->
+        			
+        			<img src="{{ asset($row->file_name) }}" width="100%" height="100%" />
+        			<p>{{$row->title}}</p>
+        		</div>
+        		<?php $i++; 
+        		
+        		if($i%5 == 0){
+        		    echo '<div class="clearfix"></div>';
+        		}
+        		?>
+    		@endforeach
+		@endif 
+	</div>
+
+	<div class="col-md-4">
+		<div class="admin-form">
+			<div class="sid_bvijay mb10">  
+			</div>
+		</div>
+	</div>
+
+
+
+</form>
+<script type="text/javascript">
+	$('document').ready(function(){
+
+		$('#upload_image').on('submit',function(event){
+			event.preventDefault();
+			$.ajax({
+				url: "{{ route('multiplephoto.store') }}",
+				method: "POST",
+				data:new FormData(this),
+				dataType:'JSON',
+				contentType:false,
+				cache:false,
+				processData:false,
+				success:function(data){
+					$('#message').css('display','block');
+					$('#message').html(data.message);
+					$('#message').addClass(data.class_name);
+					location.reload();
+				},
+				error:function(data){					
+					alert('Error!!');
+				}
+			});
+		});
+
+        // Delete Product Image
+          $('.delete_image').on('click',function(e){
+            e.preventDefault();
+            var csrf = $('meta[name="csrf-token"]').attr('content');
+            // var str = $(this).attr('href');
+            // var id = str.slice(1);
+            var id = $(this).data('id');
+            
+            $.ajax({
+              type:'POST',
+              url:"{{ url('adminimg/multiplephoto') . '/' }}" + id,
+              data:{_token:csrf, _method: 'DELETE'},    
+              success:function(data){   
+               $('#message').css('display','block');
+               $('#message').html(data.message);
+               $('#message').addClass(data.class_name);
+               $('div.id'+id).remove();
+            
+              },
+              error:function(data){       
+               alert('Error occurred!');
+             }
+           });
+          });
+
+
+    });
+</script>
+@endsection
